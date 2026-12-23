@@ -1,0 +1,16 @@
+# Start symbol
+E
+# Number of production lines (alternatives split with |)
+5
+E -> T E_tail
+E_tail -> + T E_tail | @
+T -> F T_tail
+T_tail -> * F T_tail | @
+F -> ( E ) | id
+# Number of test strings
+5
+id + id * id
+( id + id ) * id
+id + * id
+( id
+id id
