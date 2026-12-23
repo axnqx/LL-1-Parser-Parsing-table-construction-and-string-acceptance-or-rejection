@@ -1,10 +1,3 @@
-# LL(1) parser, parsing table, and string acceptance
-
-## Problem statement
-
-Given a context-free grammar and a set of input strings, compute FIRST and FOLLOW, construct the predictive parsing table, and determine whether each string belongs to the grammar. Show every stack/input/action configuration so the parsing decision can be followed step by step.
-
-This program reads terminals as whitespace-separated tokens. `@` represents epsilon and `$` is reserved as the end marker. The grammar must be supplied in an LL(1)-compatible form. The program reports table conflicts and refuses to make deterministic parsing decisions when a conflict exists.
 
 ## Program file
 
@@ -88,7 +81,3 @@ RESULT: ACCEPTED
 ## Test cases
 
 The sample input includes two valid expressions and three invalid strings: a missing operand, missing closing parenthesis, and adjacent identifiers. Update the test count when changing the test lines. A conflict can be demonstrated with `S -> a A | a B`, `A -> x`, `B -> y`; the program reports the duplicate `M[S,a]` cell and does not claim deterministic acceptance.
-
-## Assignment archive
-
-The image requests a ZIP named `Name_btech_roll_Assignment1`. The student's name and roll number were not provided, so use that naming pattern with the actual details when archiving these files.
