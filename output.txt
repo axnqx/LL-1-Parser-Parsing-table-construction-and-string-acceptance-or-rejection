@@ -1,8 +1,7 @@
 LL(1) PARSER — DETAILED OUTPUT
-================================
 Start symbol: E
 
-PRODUCTIONS (numbered in input order)
+PRODUCTIONS
   1. E -> T E_tail
   2. E_tail -> + T E_tail
   3. E_tail -> @
@@ -14,118 +13,111 @@ PRODUCTIONS (numbered in input order)
 
 FIRST SETS
   FIRST(E) = { (, id }
+  FIRST(T) = { (, id }
   FIRST(E_tail) = { +, @ }
   FIRST(F) = { (, id }
-  FIRST(T) = { (, id }
   FIRST(T_tail) = { *, @ }
 
 FOLLOW SETS
-  FOLLOW(E) = { $, ) }
-  FOLLOW(E_tail) = { $, ) }
-  FOLLOW(F) = { $, ), *, + }
-  FOLLOW(T) = { $, ), + }
-  FOLLOW(T_tail) = { $, ), + }
+  FOLLOW(E) = { ), $ }
+  FOLLOW(T) = { +, ), $ }
+  FOLLOW(E_tail) = { ), $ }
+  FOLLOW(F) = { +, *, ), $ }
+  FOLLOW(T_tail) = { +, ), $ }
 
-PREDICTIVE PARSING TABLE
-  Rows are nonterminals; columns are terminals and $. Empty cells are shown as —.
-  NT | $ | ( | ) | * | + | id
-  E | — | E -> T E_tail | — | — | — | E -> T E_tail
-  E_tail | E_tail -> @ | — | E_tail -> @ | — | E_tail -> + T E_tail | —
-  F | — | F -> ( E ) | — | — | — | F -> id
-  T | — | T -> F T_tail | — | — | — | T -> F T_tail
-  T_tail | T_tail -> @ | — | T_tail -> @ | T_tail -> * F T_tail | T_tail -> @ | —
+PREDICTIVE PARSING TABLE (— means empty)
+  NT | + | * | ( | ) | id | $
+  E | — | — | E -> T E_tail | — | E -> T E_tail | —
+  T | — | — | T -> F T_tail | — | T -> F T_tail | —
+  E_tail | E_tail -> + T E_tail | — | — | E_tail -> @ | — | E_tail -> @
+  F | — | — | F -> ( E ) | — | F -> id | —
+  T_tail | T_tail -> @ | T_tail -> * F T_tail | — | T_tail -> @ | — | T_tail -> @
 
-GRAMMAR CHECK
-  No table conflicts; grammar is LL(1) for this table construction.
+GRAMMAR CHECK: No conflicts; grammar is LL(1)
 
 PARSING TRACES
 
-Test 1: id + id * id
+Test 1: id + id * id 
   Step | Stack (top at right) | Remaining input | Action
-  ------------------------------------------------------------------------------------
-     1 | E $                       | id + id * id $       | Use E -> T E_tail
-     2 | T E_tail $                | id + id * id $       | Use T -> F T_tail
-     3 | F T_tail E_tail $         | id + id * id $       | Use F -> id
-     4 | id T_tail E_tail $        | id + id * id $       | Match id; pop stack and advance input
-     5 | T_tail E_tail $           | + id * id $          | Use T_tail -> @
-     6 | E_tail $                  | + id * id $          | Use E_tail -> + T E_tail
-     7 | + T E_tail $              | + id * id $          | Match +; pop stack and advance input
-     8 | T E_tail $                | id * id $            | Use T -> F T_tail
-     9 | F T_tail E_tail $         | id * id $            | Use F -> id
-    10 | id T_tail E_tail $        | id * id $            | Match id; pop stack and advance input
-    11 | T_tail E_tail $           | * id $               | Use T_tail -> * F T_tail
-    12 | * F T_tail E_tail $       | * id $               | Match *; pop stack and advance input
-    13 | F T_tail E_tail $         | id $                 | Use F -> id
-    14 | id T_tail E_tail $        | id $                 | Match id; pop stack and advance input
-    15 | T_tail E_tail $           | $                    | Use T_tail -> @
-    16 | E_tail $                  | $                    | Use E_tail -> @
-    17 | $                         | $                    | ACCEPT: both stack and input reached $
+     1 | E $ | id + id * id $ | Use E -> T E_tail
+     2 | T E_tail $ | id + id * id $ | Use T -> F T_tail
+     3 | F T_tail E_tail $ | id + id * id $ | Use F -> id
+     4 | id T_tail E_tail $ | id + id * id $ | Match id; pop and advance
+     5 | T_tail E_tail $ | + id * id $ | Use T_tail -> @
+     6 | E_tail $ | + id * id $ | Use E_tail -> + T E_tail
+     7 | + T E_tail $ | + id * id $ | Match +; pop and advance
+     8 | T E_tail $ | id * id $ | Use T -> F T_tail
+     9 | F T_tail E_tail $ | id * id $ | Use F -> id
+    10 | id T_tail E_tail $ | id * id $ | Match id; pop and advance
+    11 | T_tail E_tail $ | * id $ | Use T_tail -> * F T_tail
+    12 | * F T_tail E_tail $ | * id $ | Match *; pop and advance
+    13 | F T_tail E_tail $ | id $ | Use F -> id
+    14 | id T_tail E_tail $ | id $ | Match id; pop and advance
+    15 | T_tail E_tail $ | $ | Use T_tail -> @
+    16 | E_tail $ | $ | Use E_tail -> @
+    17 | $ | $ | ACCEPT
   RESULT: ACCEPTED
 
-Test 2: ( id + id ) * id
+Test 2: ( id + id ) * id 
   Step | Stack (top at right) | Remaining input | Action
-  ------------------------------------------------------------------------------------
-     1 | E $                       | ( id + id ) * id $   | Use E -> T E_tail
-     2 | T E_tail $                | ( id + id ) * id $   | Use T -> F T_tail
-     3 | F T_tail E_tail $         | ( id + id ) * id $   | Use F -> ( E )
-     4 | ( E ) T_tail E_tail $     | ( id + id ) * id $   | Match (; pop stack and advance input
-     5 | E ) T_tail E_tail $       | id + id ) * id $     | Use E -> T E_tail
-     6 | T E_tail ) T_tail E_tail $ | id + id ) * id $     | Use T -> F T_tail
-     7 | F T_tail E_tail ) T_tail E_tail $ | id + id ) * id $     | Use F -> id
-     8 | id T_tail E_tail ) T_tail E_tail $ | id + id ) * id $     | Match id; pop stack and advance input
-     9 | T_tail E_tail ) T_tail E_tail $ | + id ) * id $        | Use T_tail -> @
-    10 | E_tail ) T_tail E_tail $  | + id ) * id $        | Use E_tail -> + T E_tail
-    11 | + T E_tail ) T_tail E_tail $ | + id ) * id $        | Match +; pop stack and advance input
-    12 | T E_tail ) T_tail E_tail $ | id ) * id $          | Use T -> F T_tail
-    13 | F T_tail E_tail ) T_tail E_tail $ | id ) * id $          | Use F -> id
-    14 | id T_tail E_tail ) T_tail E_tail $ | id ) * id $          | Match id; pop stack and advance input
-    15 | T_tail E_tail ) T_tail E_tail $ | ) * id $             | Use T_tail -> @
-    16 | E_tail ) T_tail E_tail $  | ) * id $             | Use E_tail -> @
-    17 | ) T_tail E_tail $         | ) * id $             | Match ); pop stack and advance input
-    18 | T_tail E_tail $           | * id $               | Use T_tail -> * F T_tail
-    19 | * F T_tail E_tail $       | * id $               | Match *; pop stack and advance input
-    20 | F T_tail E_tail $         | id $                 | Use F -> id
-    21 | id T_tail E_tail $        | id $                 | Match id; pop stack and advance input
-    22 | T_tail E_tail $           | $                    | Use T_tail -> @
-    23 | E_tail $                  | $                    | Use E_tail -> @
-    24 | $                         | $                    | ACCEPT: both stack and input reached $
+     1 | E $ | ( id + id ) * id $ | Use E -> T E_tail
+     2 | T E_tail $ | ( id + id ) * id $ | Use T -> F T_tail
+     3 | F T_tail E_tail $ | ( id + id ) * id $ | Use F -> ( E )
+     4 | ( E ) T_tail E_tail $ | ( id + id ) * id $ | Match (; pop and advance
+     5 | E ) T_tail E_tail $ | id + id ) * id $ | Use E -> T E_tail
+     6 | T E_tail ) T_tail E_tail $ | id + id ) * id $ | Use T -> F T_tail
+     7 | F T_tail E_tail ) T_tail E_tail $ | id + id ) * id $ | Use F -> id
+     8 | id T_tail E_tail ) T_tail E_tail $ | id + id ) * id $ | Match id; pop and advance
+     9 | T_tail E_tail ) T_tail E_tail $ | + id ) * id $ | Use T_tail -> @
+    10 | E_tail ) T_tail E_tail $ | + id ) * id $ | Use E_tail -> + T E_tail
+    11 | + T E_tail ) T_tail E_tail $ | + id ) * id $ | Match +; pop and advance
+    12 | T E_tail ) T_tail E_tail $ | id ) * id $ | Use T -> F T_tail
+    13 | F T_tail E_tail ) T_tail E_tail $ | id ) * id $ | Use F -> id
+    14 | id T_tail E_tail ) T_tail E_tail $ | id ) * id $ | Match id; pop and advance
+    15 | T_tail E_tail ) T_tail E_tail $ | ) * id $ | Use T_tail -> @
+    16 | E_tail ) T_tail E_tail $ | ) * id $ | Use E_tail -> @
+    17 | ) T_tail E_tail $ | ) * id $ | Match ); pop and advance
+    18 | T_tail E_tail $ | * id $ | Use T_tail -> * F T_tail
+    19 | * F T_tail E_tail $ | * id $ | Match *; pop and advance
+    20 | F T_tail E_tail $ | id $ | Use F -> id
+    21 | id T_tail E_tail $ | id $ | Match id; pop and advance
+    22 | T_tail E_tail $ | $ | Use T_tail -> @
+    23 | E_tail $ | $ | Use E_tail -> @
+    24 | $ | $ | ACCEPT
   RESULT: ACCEPTED
 
-Test 3: id + * id
+Test 3: id + * id 
   Step | Stack (top at right) | Remaining input | Action
-  ------------------------------------------------------------------------------------
-     1 | E $                       | id + * id $          | Use E -> T E_tail
-     2 | T E_tail $                | id + * id $          | Use T -> F T_tail
-     3 | F T_tail E_tail $         | id + * id $          | Use F -> id
-     4 | id T_tail E_tail $        | id + * id $          | Match id; pop stack and advance input
-     5 | T_tail E_tail $           | + * id $             | Use T_tail -> @
-     6 | E_tail $                  | + * id $             | Use E_tail -> + T E_tail
-     7 | + T E_tail $              | + * id $             | Match +; pop stack and advance input
-     8 | T E_tail $                | * id $               | REJECT: M[T, *] is empty
+     1 | E $ | id + * id $ | Use E -> T E_tail
+     2 | T E_tail $ | id + * id $ | Use T -> F T_tail
+     3 | F T_tail E_tail $ | id + * id $ | Use F -> id
+     4 | id T_tail E_tail $ | id + * id $ | Match id; pop and advance
+     5 | T_tail E_tail $ | + * id $ | Use T_tail -> @
+     6 | E_tail $ | + * id $ | Use E_tail -> + T E_tail
+     7 | + T E_tail $ | + * id $ | Match +; pop and advance
+     8 | T E_tail $ | * id $ | REJECT: M[T,*] is empty
   RESULT: REJECTED
 
-Test 4: ( id
+Test 4: ( id 
   Step | Stack (top at right) | Remaining input | Action
-  ------------------------------------------------------------------------------------
-     1 | E $                       | ( id $               | Use E -> T E_tail
-     2 | T E_tail $                | ( id $               | Use T -> F T_tail
-     3 | F T_tail E_tail $         | ( id $               | Use F -> ( E )
-     4 | ( E ) T_tail E_tail $     | ( id $               | Match (; pop stack and advance input
-     5 | E ) T_tail E_tail $       | id $                 | Use E -> T E_tail
-     6 | T E_tail ) T_tail E_tail $ | id $                 | Use T -> F T_tail
-     7 | F T_tail E_tail ) T_tail E_tail $ | id $                 | Use F -> id
-     8 | id T_tail E_tail ) T_tail E_tail $ | id $                 | Match id; pop stack and advance input
-     9 | T_tail E_tail ) T_tail E_tail $ | $                    | Use T_tail -> @
-    10 | E_tail ) T_tail E_tail $  | $                    | Use E_tail -> @
-    11 | ) T_tail E_tail $         | $                    | REJECT: terminal ')' does not match '$'
+     1 | E $ | ( id $ | Use E -> T E_tail
+     2 | T E_tail $ | ( id $ | Use T -> F T_tail
+     3 | F T_tail E_tail $ | ( id $ | Use F -> ( E )
+     4 | ( E ) T_tail E_tail $ | ( id $ | Match (; pop and advance
+     5 | E ) T_tail E_tail $ | id $ | Use E -> T E_tail
+     6 | T E_tail ) T_tail E_tail $ | id $ | Use T -> F T_tail
+     7 | F T_tail E_tail ) T_tail E_tail $ | id $ | Use F -> id
+     8 | id T_tail E_tail ) T_tail E_tail $ | id $ | Match id; pop and advance
+     9 | T_tail E_tail ) T_tail E_tail $ | $ | Use T_tail -> @
+    10 | E_tail ) T_tail E_tail $ | $ | Use E_tail -> @
+    11 | ) T_tail E_tail $ | $ | REJECT: terminal mismatch
   RESULT: REJECTED
 
-Test 5: id id
+Test 5: id id 
   Step | Stack (top at right) | Remaining input | Action
-  ------------------------------------------------------------------------------------
-     1 | E $                       | id id $              | Use E -> T E_tail
-     2 | T E_tail $                | id id $              | Use T -> F T_tail
-     3 | F T_tail E_tail $         | id id $              | Use F -> id
-     4 | id T_tail E_tail $        | id id $              | Match id; pop stack and advance input
-     5 | T_tail E_tail $           | id $                 | REJECT: M[T_tail, id] is empty
+     1 | E $ | id id $ | Use E -> T E_tail
+     2 | T E_tail $ | id id $ | Use T -> F T_tail
+     3 | F T_tail E_tail $ | id id $ | Use F -> id
+     4 | id T_tail E_tail $ | id id $ | Match id; pop and advance
+     5 | T_tail E_tail $ | id $ | REJECT: M[T_tail,id] is empty
   RESULT: REJECTED
